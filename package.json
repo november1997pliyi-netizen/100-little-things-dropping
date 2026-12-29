@@ -1,0 +1,10 @@
+{
+  "name": "100-little-things",
+  "version": "1.0.0",
+  "private": true,
+  "description": "100 件没做过的小事 — 极简纸感复古票根打卡应用",
+  "scripts": {
+    "dev": "python3 -m http.server 4173",
+    "build": "node scripts/generate-config.mjs"
+  }
+}

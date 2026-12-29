@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4DFC8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="100件小事" />
+  <meta name="description" content="100 件没做过的小事 · 奇幻秘境探险地图，在 5 大手绘世界里点亮 100 个生活任务。" />
+  <title>100 件没做过的小事 · 奇幻探险地图</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Noto+Sans+SC:wght@500;700;900&family=Space+Mono:wght@700&display=swap"
+  />
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script src="./config.js"></script>
+</head>
+<body>
+  <div class="world-shell">
+    <!-- 顶部极简导航条 -->
+    <div class="world-topbar">
+      <span class="world-edition">ADVENTURE MAP · 100 QUESTS</span>
+      <button id="open-settings-btn" class="sync-ink-btn" type="button" aria-label="数据备份与跨端同步">
+        <span id="sync-status-dot" class="status-dot is-local" aria-hidden="true"></span>
+        <span id="sync-status-label">本地存储</span>
+      </button>
+    </div>
+
+    <!-- 纯矢量手绘奇幻世界封面（零 AI 位图，大面积干净留白） -->
+    <header class="world-hero-card">
+      <div id="world-hero-art" class="world-hero-vector"></div>
+      <div class="world-hero-overlay">
+        <h1 class="world-title">100 件没做过的小事</h1>
+        <p class="world-subtitle">跟随小星星探险家，在 5 大奇幻秘境点亮日常小任务</p>
+      </div>
+    </header>
+
+    <!-- 轻盈游戏 HUD 控制条 -->
+    <section class="hud-bar" aria-label="探险进度与操作">
+      <div class="hud-progress-col">
+        <div class="hud-count-row">
+          <span class="hud-label">已探索</span>
+          <strong class="hud-fraction">
+            <span id="completed-count">00</span><span class="hud-slash"> / 100</span>
+          </strong>
+          <span id="progress-percent" class="hud-percent mono">0%</span>
+        </div>
+        <div id="stamp-meter" class="stamp-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="已完成进度"></div>
+        <p id="milestone-text" class="hud-whisper">小星星已背好行囊，点亮第一关开启探险吧</p>
+      </div>
+
+      <div class="hud-actions-col">
+        <div class="view-switcher" role="group" aria-label="切换视图模式">
+          <button id="view-map-btn" class="view-btn is-active" type="button" aria-pressed="true">探险地图</button>
+          <button id="view-grid-btn" class="view-btn" type="button" aria-pressed="false">清单墙</button>
+        </div>
+        <button id="hero-draw-btn" class="quest-draw-btn" type="button">
+          <span class="draw-star" aria-hidden="true">✦</span>
+          <span>随机触发任务</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 秘境传送 / 状态筛选条 -->
+    <nav class="warp-bar-wrap" aria-label="秘境传送与任务筛选">
+      <div id="filter-bar" class="warp-bar" role="tablist"></div>
+    </nav>
+
+    <div id="filter-summary" class="filter-summary hidden" aria-live="polite"></div>
+
+    <!-- 主舞台：探险地图模式 / 清单网格模式 -->
+    <main class="world-stage">
+      <!-- 模式 1：5 大奇幻秘境蜿蜒探险地图 -->
+      <div id="map-world" class="map-world" aria-label="5大奇幻秘境探险地图"></div>
+
+      <!-- 模式 2：快速浏览清单墙 -->
+      <div id="grid-wall" class="stamp-grid hidden" role="list" aria-label="100件小事清单墙"></div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <p id="empty-state-text" class="empty-state-text">这片秘境下暂时没有符合条件的任务</p>
+        <button id="empty-reset-btn" class="sheet-soft-btn" type="button">回到全部秘境</button>
+      </div>
+    </main>
+
+    <footer class="world-footer">
+      <span>100 件没做过的小事 · 奇幻探险地图</span>
+      <span>·</span>
+      <button id="footer-backup-btn" class="text-link-btn" type="button">备份与同步</button>
+    </footer>
+  </div>
+
+  <!-- 手机端底部轻盈悬浮随机任务胶囊 -->
+  <div id="mobile-fab-wrap" class="mobile-fab-wrap" aria-label="快捷触发随机任务">
+    <button id="mobile-draw-fab" class="mobile-draw-fab" type="button">
+      <span class="draw-star" aria-hidden="true">✦</span>
+      <span>随机抽一关</span>
+    </button>
+    <button id="mobile-fab-collapse" class="mobile-fab-collapse" type="button" aria-label="收起悬浮按钮" title="收起">×</button>
+  </div>
+  <button id="mobile-fab-restore" class="mobile-fab-restore hidden" type="button" aria-label="展开随机任务按钮" title="随机抽一关">✦</button>
+
+  <!-- 弹窗 1：今日随机支线任务（3D 翻牌） -->
+  <div id="draw-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="draw-modal-title">
+    <div class="draw-stage">
+      <div class="draw-stage-top">
+        <span id="draw-pool-note" class="draw-pool-note">从全部未探索关卡中抽取</span>
+        <button class="modal-close-btn" data-close-modal="draw-modal" type="button" aria-label="关闭抽签窗口">×</button>
+      </div>
+
+      <div class="flip-scene">
+        <div id="draw-flip-card" class="flip-card">
+          <div id="draw-card-back" class="flip-face flip-back"></div>
+
+          <div id="draw-card-front" class="flip-face flip-front">
+            <div class="draw-stamp-inner">
+              <div class="draw-front-head">
+                <span id="draw-item-number" class="ticket-serial">QUEST 001</span>
+                <div class="draw-front-badges">
+                  <span id="draw-item-category" class="category-chip">蘑菇星野</span>
+                  <span id="draw-item-quick" class="quick-chip hidden">10分钟支线</span>
+                </div>
+              </div>
+
+              <div id="draw-art-stage" class="draw-art-stage is-editorial-color"></div>
+
+              <div class="draw-front-body">
+                <span class="draw-prompt-label">SIDE QUEST · 今日随机触发</span>
+                <h2 id="draw-modal-title" class="draw-item-title">去电影院独自看一场早场电影</h2>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="draw-actions">
+        <button id="draw-again-btn" class="secondary-btn" type="button">换一关</button>
+        <button id="draw-locate-btn" class="secondary-btn is-icon-only" type="button" title="定位到地图">定位</button>
+        <button id="draw-accept-btn" class="primary-btn" type="button">立即点亮</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：极简沉浸式打卡 / 回看纪念卡 -->
+  <div id="ticket-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ticket-modal-title">
+    <div id="ticket-card" class="sheet-modal-card">
+      <div class="sheet-top-actions">
+        <button id="ticket-edit-item-btn" class="sheet-icon-btn" type="button" aria-label="编辑条目内容" title="编辑标题与分类">
+          <svg viewBox="0 0 20 20" fill="none" width="16" height="16" aria-hidden="true">
+            <path d="M13.8 3.6a2 2 0 0 1 2.8 2.8L7.2 15.8l-3.7.9.9-3.7 9.4-9.4Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="sheet-icon-btn" data-close-modal="ticket-modal" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div class="sheet-hero">
+        <div id="ticket-art-box" class="sheet-art-box is-editorial-color"></div>
+        <div class="sheet-meta-kicker">
+          <span id="ticket-serial" class="mono">001</span>
+          <span>·</span>
+          <span id="ticket-category-chip">蘑菇星野</span>
+          <span id="ticket-quick-chip" class="hidden">· 10分钟支线</span>
+        </div>
+        <h2 id="ticket-modal-title" class="sheet-title">标题</h2>
+      </div>
+
+      <div id="ticket-view-mode" class="sheet-body hidden">
+        <div class="sheet-done-pills">
+          <span class="done-pill-date mono" id="view-completed-date">2026.12.29</span>
+          <span id="view-stamp-wrap" class="done-pill-mood hidden"><span id="view-stamp-badge">治愈</span></span>
+        </div>
+
+        <p id="view-note-text" class="sheet-souvenir-note"></p>
+
+        <div class="sheet-footer-split">
+          <button id="ticket-uncheck-btn" class="sheet-text-danger" type="button">取消点亮</button>
+          <button id="ticket-edit-record-btn" class="sheet-soft-btn" type="button">编辑记录</button>
+        </div>
+      </div>
+
+      <form id="ticket-checkin-form" class="sheet-body hidden">
+        <textarea
+          id="checkin-note-input"
+          class="sheet-note-input"
+          rows="3"
+          maxlength="500"
+          placeholder="写一句此刻的探险感想（选填）..."
+        ></textarea>
+
+        <div class="sheet-meta-controls">
+          <label class="date-pill-trigger" for="checkin-date-input">
+            <span id="checkin-date-display">今天 ▾</span>
+            <input id="checkin-date-input" class="date-native-overlay" type="date" required aria-label="选择完成日期" />
+          </label>
+          <div id="stamp-picker" class="sheet-mood-row" role="group" aria-label="选择心情标签"></div>
+        </div>
+
+        <button id="checkin-submit-btn" class="sheet-primary-cta" type="submit">点亮这一关</button>
+      </form>
+
+      <form id="ticket-item-form" class="sheet-body hidden">
+        <div class="form-group">
+          <label class="form-label" for="edit-title-input">任务标题</label>
+          <input id="edit-title-input" class="form-input" type="text" maxlength="120" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-category-select">所属秘境</label>
+          <select id="edit-category-select" class="form-select"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row" for="edit-quick-checkbox">
+            <input id="edit-quick-checkbox" type="checkbox" />
+            <span>10 分钟内可做支线</span>
+          </label>
+        </div>
+
+        <div class="sheet-footer-split">
+          <button id="item-edit-cancel-btn" class="sheet-soft-btn" type="button">返回</button>
+          <button class="sheet-primary-cta is-inline" type="submit">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：数据备份与 Supabase 跨端同步 -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="settings-modal-card">
+      <div class="settings-head">
+        <div>
+          <span class="world-edition">DATA &amp; CLOUD SYNC</span>
+          <h2 id="settings-modal-title" class="settings-title">数据备份与跨端同步</h2>
+        </div>
+        <button class="sheet-icon-btn" data-close-modal="settings-modal" type="button" aria-label="关闭设置">×</button>
+      </div>
+
+      <div class="settings-tabs" role="tablist">
+        <button class="settings-tab is-active" data-settings-tab="backup" type="button" role="tab" aria-selected="true">备份与清单</button>
+        <button class="settings-tab" data-settings-tab="supabase" type="button" role="tab" aria-selected="false">Supabase 同步</button>
+      </div>
+
+      <div id="settings-panel-backup" class="settings-panel">
+        <p class="settings-desc">
+          所有探险记录默认保存在当前浏览器的本地存储中。建议不定期导出 JSON 备份，或切换到「Supabase 同步」开启手机与电脑互通。
+        </p>
+
+        <div class="settings-action-list">
+          <div class="settings-row-card">
+            <div>
+              <strong>导出 JSON 备份</strong>
+              <p>下载包含全部 100 关清单、点亮状态与感想的备份文件</p>
+            </div>
+            <button id="export-json-btn" class="sheet-soft-btn" type="button">一键导出</button>
+          </div>
+
+          <div class="settings-row-card">
+            <div>
+              <strong>导入 JSON 恢复</strong>
+              <p>从本地备份文件恢复清单与探险进度</p>
+            </div>
+            <label class="sheet-soft-btn file-btn">
+              选择文件
+              <input id="import-json-input" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+
+          <div class="settings-row-card is-danger">
+            <div>
+              <strong>恢复默认 100 关清单</strong>
+              <p>重置全部标题与进度为初始状态（请先导出备份）</p>
+            </div>
+            <button id="reset-default-btn" class="sheet-text-danger" type="button">重置清单</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="settings-panel-supabase" class="settings-panel hidden">
+        <div id="supabase-status-banner" class="sync-banner">
+          <span class="status-dot is-local" id="banner-dot"></span>
+          <span id="banner-text">当前处于本地存储模式（未配置云端同步）</span>
+        </div>
+
+        <p class="settings-desc">
+          在手机和电脑上填入相同的 <strong>Supabase URL</strong>、<strong>Anon Key</strong> 和自定义的 <strong>个人空间码</strong>，即可免登录按最新时间自动合并同步。
+        </p>
+
+        <form id="supabase-form" class="supabase-form">
+          <div class="form-group">
+            <label class="form-label" for="sb-url-input">Supabase Project URL</label>
+            <input id="sb-url-input" class="form-input mono" type="url" placeholder="https://your-project.supabase.co" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sb-key-input">Supabase Anon Public Key</label>
+            <input id="sb-key-input" class="form-input mono" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sb-sync-key-input">个人空间码（Sync Key，至少 6 位）</label>
+            <input id="sb-sync-key-input" class="form-input mono" type="text" placeholder="例如：my-adventure-2026" />
+          </div>
+
+          <div class="sheet-footer-split wrap-actions">
+            <button id="sb-disconnect-btn" class="sheet-text-danger" type="button">断开同步</button>
+            <div class="right-btn-group">
+              <button id="sb-sync-now-btn" class="sheet-soft-btn" type="button">立即同步</button>
+              <button id="sb-save-btn" class="sheet-primary-cta is-inline" type="submit">测试并连接</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
