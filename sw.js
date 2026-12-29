@@ -1,4 +1,4 @@
-const CACHE_NAME = '100-little-things-v14';
+const CACHE_NAME = '100-little-things-v16';
 const ASSETS = [
   './',
   './index.html',

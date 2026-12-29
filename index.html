@@ -18,7 +18,7 @@
     rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Noto+Sans+SC:wght@500;700;900&family=Space+Mono:wght@700&display=swap"
   />
-  <link rel="stylesheet" href="./src/styles.css" />
+  <link rel="stylesheet" href="./src/styles.css?v=16" />
   <script src="./config.js"></script>
 </head>
 <body>
@@ -32,13 +32,13 @@
       </button>
     </div>
 
-    <!-- 纯矢量手绘奇幻世界封面（零 AI 位图，大面积干净留白） -->
+    <!-- 紧扣「100件小事」的零裁切手绘封面 -->
     <header class="world-hero-card">
-      <div id="world-hero-art" class="world-hero-vector"></div>
       <div class="world-hero-overlay">
         <h1 class="world-title">100 件没做过的小事</h1>
         <p class="world-subtitle">跟随小星星探险家，在 5 大奇幻秘境点亮日常小任务</p>
       </div>
+      <div id="world-hero-art" class="world-hero-vector"></div>
     </header>
 
     <!-- 轻盈游戏 HUD 控制条 -->
@@ -316,8 +316,34 @@
     </div>
   </div>
 
+  <!-- 全屏物理彩带烟花画布 -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- iOS 17.4+ 隐藏 Switch 触感兼容触发器 -->
+  <label class="haptic-hidden" aria-hidden="true">
+    <input id="ios-haptic-switch" type="checkbox" switch />
+  </label>
+
+  <!-- 弹窗 4：游戏通关庆典（情绪价值拉满！） -->
+  <div id="victory-modal" class="victory-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="victory-card">
+      <div class="victory-rays" aria-hidden="true"></div>
+      <div id="victory-explorer" class="victory-explorer" aria-hidden="true"></div>
+      <span class="victory-kicker">★ QUEST CLEAR · 关卡点亮</span>
+      <div id="victory-art-badge" class="victory-art-badge is-colored"></div>
+      <h2 id="victory-title" class="victory-title">去电影院独自看一场早场电影</h2>
+      <p id="victory-praise" class="victory-praise">又解锁了一个新鲜的自己，小星星为你起立鼓掌！</p>
+      <div class="victory-progress-pill">
+        <span>探险进度</span>
+        <strong id="victory-count" class="mono">01 / 100</strong>
+        <span class="victory-plus">+1</span>
+      </div>
+      <button id="victory-continue-btn" class="victory-cta" type="button">太棒了，继续探险 →</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js?v=16"></script>
 </body>
 </html>
