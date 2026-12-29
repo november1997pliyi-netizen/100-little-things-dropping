@@ -40,6 +40,9 @@ html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg-world);
   scroll-behavior: smooth;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  max-width: 100%;
 }
 
 body {
@@ -49,7 +52,9 @@ body {
   color: var(--ink-black);
   background: var(--bg-world);
   line-height: 1.48;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -67,12 +72,14 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* 主世界容器 */
+/* 主世界容器（手机端锁定纯竖向流畅滑动，杜绝左右跑偏空白） */
 .world-shell {
   width: 100%;
   max-width: 1080px;
   margin: 0 auto;
   padding: 14px 14px 102px;
+  overflow-x: clip;
+  touch-action: pan-y;
 }
 
 @media (min-width: 640px) {
@@ -126,30 +133,19 @@ textarea:focus-visible {
 .status-dot.is-syncing { background: var(--c-tangerine); }
 .status-dot.is-error { background: var(--c-magenta); }
 
-/* 纯矢量手绘奇幻世界封面（大留白、零 AI 味） */
+/* 紧扣「100件小事」主题的零裁切手绘封面（手机/电脑完整呈现） */
 .world-hero-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   border-radius: 26px;
   overflow: hidden;
   border: 2px solid var(--ink-black);
   box-shadow: 0 5px 0 #221b18;
-  margin-bottom: 18px;
-  background: #f0c6a8;
-  height: clamp(220px, 34vw, 310px);
+  margin-bottom: 16px;
+  background: #f3cfb3;
   width: 100%;
-}
-
-.world-hero-vector {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.hero-vector-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 
 .world-hero-overlay {
@@ -159,7 +155,21 @@ textarea:focus-visible {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: clamp(24px, 4.4vw, 44px) 18px 0;
+  padding: clamp(20px, 4vw, 32px) 16px 6px;
+}
+
+.world-hero-vector {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 6px;
+  line-height: 0;
+}
+
+.hero-vector-svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .world-title {
@@ -190,6 +200,18 @@ textarea:focus-visible {
   border: 2px solid var(--ink-black);
   box-shadow: 0 4px 0 #221b18;
   margin-bottom: 16px;
+}
+
+.mobile-fab-wrap.is-scrolled-out {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 18px);
+}
+
+.mobile-fab-restore.is-scrolled-out {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(18px);
 }
 
 @media (min-width: 768px) {
@@ -349,6 +371,9 @@ textarea:focus-visible {
   align-items: center;
   gap: 7px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
   scrollbar-width: none;
   padding: 2px 1px 6px;
 }
@@ -960,6 +985,18 @@ textarea:focus-visible {
   place-items: center;
 }
 
+.mobile-fab-wrap.is-scrolled-out {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 18px);
+}
+
+.mobile-fab-restore.is-scrolled-out {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(18px);
+}
+
 @media (min-width: 768px) {
   .mobile-fab-wrap, .mobile-fab-restore { display: none !important; }
 }
@@ -1322,6 +1359,200 @@ textarea:focus-visible {
 .sync-banner { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 10px; background: var(--bg-world); font-size: 12.5px; margin-bottom: 12px; }
 .wrap-actions { flex-wrap: wrap; }
 .right-btn-group { display: flex; align-items: center; gap: 8px; }
+
+/* 全屏 Canvas 彩带画布与 iOS 触感辅助 */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 110;
+  pointer-events: none;
+}
+
+.haptic-hidden {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  left: -9999px;
+}
+
+/* ===================================================
+   游戏通关庆典弹层 (QUEST CLEAR · 情绪价值拉满)
+   =================================================== */
+.victory-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(34, 27, 24, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn 0.18s ease;
+}
+
+.victory-card {
+  position: relative;
+  width: 100%;
+  max-width: 356px;
+  padding: 30px 24px 24px;
+  border-radius: 28px;
+  background: var(--bg-card);
+  border: 2.5px solid var(--ink-black);
+  box-shadow: 0 8px 0 #221b18, 0 28px 64px rgba(34, 27, 24, 0.35);
+  text-align: center;
+  overflow: hidden;
+  animation: victorySlam 0.5s var(--ease-spring);
+}
+
+/* 模拟“砰！”的触感冲击微震动效 */
+@keyframes victorySlam {
+  0%   { opacity: 0; transform: scale(0.55) translateY(28px) rotate(-4deg); }
+  45%  { opacity: 1; transform: scale(1.06) translateY(-4px) rotate(1.5deg); }
+  65%  { transform: scale(0.97) translateY(2px) rotate(-0.8deg); }
+  82%  { transform: scale(1.02) translateY(0) rotate(0.4deg); }
+  100% { transform: scale(1) translateY(0) rotate(0deg); }
+}
+
+.victory-rays {
+  position: absolute;
+  left: 50%;
+  top: 78px;
+  width: 340px;
+  height: 340px;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(242, 209, 75, 0.24) 0deg 15deg,
+    transparent 15deg 30deg
+  );
+  border-radius: 50%;
+  pointer-events: none;
+  animation: raysSpin 16s linear infinite;
+}
+
+@keyframes raysSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.victory-explorer {
+  position: relative;
+  z-index: 2;
+  width: 64px;
+  height: 64px;
+  margin: -6px auto 6px;
+  animation: victoryCheer 0.75s ease-in-out infinite alternate;
+}
+
+@keyframes victoryCheer {
+  from { transform: translateY(0) rotate(-6deg) scale(1); }
+  to   { transform: translateY(-7px) rotate(6deg) scale(1.06); }
+}
+
+.victory-kicker {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--c-mustard);
+  color: var(--ink-black);
+  border: 1.5px solid var(--ink-black);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin-bottom: 14px;
+}
+
+.victory-art-badge {
+  position: relative;
+  z-index: 2;
+  width: 82px;
+  height: 82px;
+  margin: 0 auto 14px;
+  padding: 15px;
+  border-radius: 24px;
+  border: 2.5px solid var(--ink-black);
+  box-shadow: 0 4px 0 #221b18;
+  display: grid;
+  place-items: center;
+}
+
+.victory-art-badge[data-cat="独处"]     { background: var(--c-teal); }
+.victory-art-badge[data-cat="出门探索"] { background: var(--c-tangerine); }
+.victory-art-badge[data-cat="美食饮品"] { background: var(--c-magenta); }
+.victory-art-badge[data-cat="居家放松"] { background: var(--c-lilac); }
+.victory-art-badge[data-cat="创意小事"] { background: var(--c-emerald); }
+
+.victory-title {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.38;
+  color: var(--ink-black);
+}
+
+.victory-praise {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink-body);
+}
+
+.victory-progress-pill {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--bg-world);
+  border: 1.5px solid rgba(34, 27, 24, 0.16);
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.victory-plus {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--c-emerald);
+  color: #fffdf8;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.victory-cta {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--ink-black);
+  color: #fffdf8;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 rgba(34, 27, 24, 0.25);
+  transition: transform 0.15s var(--ease-out), background-color 0.16s ease;
+}
+
+.victory-cta:hover { background: var(--c-teal); }
+.victory-cta:active { transform: scale(0.97); }
 
 /* Toast */
 .toast {

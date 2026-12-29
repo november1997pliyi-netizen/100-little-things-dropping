@@ -1,56 +1,56 @@
 // 5 大奇幻探险秘境定义（100% 纯矢量手绘元素，零 AI 大图）
 
 export const HERO_SCENE_SVG = `
-<svg class="hero-vector-svg" viewBox="0 0 960 320" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <!-- 左上角手绘流星 -->
-  <g transform="translate(88 42)">
-    <path d="M0 32c38-6 78-16 116-28M16 44c34-6 68-14 102-25M6 20c30-4 64-12 96-20" stroke="#221B18" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M128 2l5 10.5 11.5 1.8-8.3 8 2 11.5-10.2-5.4-10.2 5.4 2-11.5-8.3-8 11.5-1.8L128 2Z" fill="#F2D14B" stroke="#221B18" stroke-width="2.4" stroke-linejoin="round"/>
-    <circle cx="152" cy="24" r="3" fill="#FFFDF7" stroke="#221B18" stroke-width="1.6"/>
+<svg class="hero-vector-svg" viewBox="0 0 600 132" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- 柔和的黄色小山丘底座 -->
+  <path d="M16 116 Q160 88 300 104 T584 96 L584 132 L16 132 Z" fill="#F0D15B" stroke="#221B18" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- 串联 5 大生活小事的虚线探险小径 -->
+  <path d="M54 96 Q155 72 246 88 T428 84 T544 76" stroke="#221B18" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- 1. 独处 · 冒热气的咖啡杯 -->
+  <g transform="translate(50 42)">
+    <path d="M12 14c0-4 4-4 4-8M21 14c0-4 4-4 4-8" stroke="#221B18" stroke-width="2" stroke-linecap="round"/>
+    <path d="M6 20h26v14a11 11 0 0 1-11 11h-4a11 11 0 0 1-11-11V20Z" fill="#3D99B0" stroke="#221B18" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M32 24h5a4.5 4.5 0 0 1 0 9h-5" stroke="#221B18" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="2" y="45" width="34" height="5" rx="2.5" fill="#FFFDF7" stroke="#221B18" stroke-width="2"/>
   </g>
 
-  <!-- 远处柔和山坡 -->
-  <path d="M0 245Q220 198 460 236T960 218V320H0V245Z" fill="#E8C64E" stroke="#221B18" stroke-width="2.4"/>
-  <!-- 前景山坡曲线 -->
-  <path d="M0 274Q280 236 560 268T960 248V320H0V274Z" fill="#F0D362" stroke="#221B18" stroke-width="2.4"/>
-
-  <!-- 左侧三朵俏皮波点小蘑菇 -->
-  <g transform="translate(115 204)">
-    <path d="M22 40h12l2 26H20l2-26Z" fill="#FFFDF7" stroke="#221B18" stroke-width="2.4"/>
-    <path d="M4 42c0-17 11-30 24-30s24 13 24 30H4Z" fill="#DE649C" stroke="#221B18" stroke-width="2.4" stroke-linejoin="round"/>
-    <circle cx="19" cy="28" r="4.5" fill="#C5D647" stroke="#221B18" stroke-width="1.8"/>
-    <circle cx="35" cy="25" r="5" fill="#FFFDF7" stroke="#221B18" stroke-width="1.8"/>
-  </g>
-  <g transform="translate(184 228)">
-    <path d="M14 26h8l1 18H13l1-18Z" fill="#F6E6CE" stroke="#221B18" stroke-width="2.2"/>
-    <path d="M3 27c0-11 7-19 15-19s15 8 15 19H3Z" fill="#E66E33" stroke="#221B18" stroke-width="2.2" stroke-linejoin="round"/>
-    <circle cx="18" cy="18" r="3" fill="#F2D14B" stroke="#221B18" stroke-width="1.6"/>
+  <!-- 2. 出门探索 · 划过天空的流星与小单车轮感 -->
+  <g transform="translate(148 18)">
+    <path d="M0 24c14-3 28-7 42-12M6 32c12-2 24-6 36-10" stroke="#221B18" stroke-width="2" stroke-linecap="round"/>
+    <path d="M52 2l3.8 7.8 8.5 1.3-6.2 6 1.5 8.5-7.6-4-7.6 4 1.5-8.5-6.2-6 8.5-1.3L52 2Z" fill="#F2D14B" stroke="#221B18" stroke-width="2.2" stroke-linejoin="round"/>
   </g>
 
-  <!-- 右侧标志性蓝绿大蘑菇 + 挥手小星星探险家 -->
-  <g transform="translate(690 112)">
-    <!-- 蘑菇粗柄 -->
-    <path d="M62 114h42l8 96H54l8-96Z" fill="#F39B6D" stroke="#221B18" stroke-width="2.6"/>
-    <path d="M72 132c8 12 8 34 0 54M94 128c-6 16-6 38 0 58" stroke="#DE649C" stroke-width="5" stroke-linecap="round"/>
-    <!-- 巨型孔雀蓝蘑菇伞盖 -->
-    <path d="M8 120c0-38 34-66 75-66s75 28 75 66H8Z" fill="#4BA3B8" stroke="#221B18" stroke-width="2.6" stroke-linejoin="round"/>
-    <!-- 伞盖上的橘色小星星花纹 -->
-    <path d="M46 84l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-7Z" fill="#E66E33" stroke="#221B18" stroke-width="1.6"/>
-    <path d="M116 86l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-7Z" fill="#E66E33" stroke="#221B18" stroke-width="1.6"/>
-    <circle cx="83" cy="100" r="5" fill="#F2D14B" stroke="#221B18" stroke-width="1.8"/>
-
-    <!-- 站在蘑菇顶上的小星星人 -->
-    <g transform="translate(51 -8)">
-      <path d="M22 44c0-4 4-6 10-6s10 2 10 6l2 14H20l2-14Z" fill="#DE649C" stroke="#221B18" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M21 47l-9-8M43 47l9-9" stroke="#221B18" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="11" cy="38" r="3.2" fill="#F2D14B" stroke="#221B18" stroke-width="2"/>
-      <circle cx="53" cy="37" r="3.2" fill="#F2D14B" stroke="#221B18" stroke-width="2"/>
-      <path d="M32 6l4.4 8.6 9.6-2.7-2.5 9.5 7.9 5.8-9.1 3.7 1.6 9.6-8.8-4.4-6.7 7.1-2.3-9.6-9.6-1.9 7.2-6.7-4.2-8.9 9.7 1.5L32 6Z" fill="#F2D14B" stroke="#221B18" stroke-width="2.4" stroke-linejoin="round"/>
-      <circle cx="28.5" cy="25.5" r="1.9" fill="#221B18"/>
-      <circle cx="35.5" cy="25.5" r="1.9" fill="#221B18"/>
-      <path d="M29.5 30c1.5 1.8 3.5 1.8 5 0" stroke="#221B18" stroke-width="2" stroke-linecap="round"/>
-      <path d="M27 58v7M37 58v7" stroke="#221B18" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- 3. 居中主角 · 举着藏宝图的小星星探险家 -->
+  <g transform="translate(262 18)">
+    <!-- 脚下小波点蘑菇墩 -->
+    <path d="M12 72c0-13 11-22 25-22s25 9 25 22H12Z" fill="#4BA3B8" stroke="#221B18" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="26" cy="61" r="3.2" fill="#F2D14B" stroke="#221B18" stroke-width="1.4"/>
+    <circle cx="48" cy="62" r="3.5" fill="#E66E33" stroke="#221B18" stroke-width="1.4"/>
+    <!-- 小星星人 -->
+    <g transform="translate(8 -2)">
+      <path d="M20 38c0-3.5 3.5-5.5 9-5.5s9 2 9 5.5l1.8 11.5H18.2L20 38Z" fill="#DE649C" stroke="#221B18" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M19 41l-8-6M39 41l8-7" stroke="#221B18" stroke-width="2.4" stroke-linecap="round"/>
+      <!-- 手里的小小任务卷轴 -->
+      <rect x="44" y="29" width="11" height="7" rx="2" transform="rotate(-18 44 29)" fill="#FFFDF7" stroke="#221B18" stroke-width="1.8"/>
+      <path d="M29 4l3.8 7.5 8.5-2.3-2.2 8.4 7 5-8 3.3 1.4 8.5-7.7-3.9-5.9 6.2-2-8.4-8.5-1.7 6.3-5.9-3.7-7.8 8.6 1.3L29 4Z" fill="#F2D14B" stroke="#221B18" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="25.8" cy="21.5" r="1.7" fill="#221B18"/>
+      <circle cx="32.2" cy="21.5" r="1.7" fill="#221B18"/>
+      <path d="M26.8 25.5c1.3 1.6 3.1 1.6 4.4 0" stroke="#221B18" stroke-width="1.8" stroke-linecap="round"/>
     </g>
+  </g>
+
+  <!-- 4. 美食饮品 · 金黄小可颂 -->
+  <g transform="translate(384 44)">
+    <path d="M4 34c2-12 11-19 20-19s18 7 20 19c-5 4-10 3-13 0-3 3-11 3-14 0-3 3-8 4-13 0Z" fill="#E66E33" stroke="#221B18" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M16 17l2 16M32 17l-2 16" stroke="#221B18" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- 5. 居家放松与创意 · 云朵月亮 + 飞翔纸鹤 -->
+  <g transform="translate(476 24)">
+    <path d="M8 52a8 8 0 0 1 2-15 10.5 10.5 0 0 1 20-2 7.5 7.5 0 0 1 4 14H8Z" fill="#FFFDF7" stroke="#221B18" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M40 8a10 10 0 1 0 9 14A8 8 0 0 1 40 8Z" fill="#F2D14B" stroke="#221B18" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M44 48l14-7 11-10-3 14 11 3-15 4-4 7-4-8-10-3Z" fill="#DE649C" stroke="#221B18" stroke-width="2" stroke-linejoin="round"/>
   </g>
 </svg>
 `;

@@ -1,6 +1,6 @@
 import { CATEGORIES } from './data/defaultItems.js';
 import { getIllustrationSvg } from './data/illustrations.js';
-import { DRAW_CARD_BACK_SVG, HERO_SCENE_SVG, MAP_PROPS, REGIONS, STAR_EXPLORER_SVG } from './data/regions.js';
+import { DRAW_CARD_BACK_SVG, HERO_SCENE_SVG, MAP_PROPS, REGIONS, STAR_EXPLORER_SVG } from './data/regions.js?v=16';
 import {
   MOOD_STAMPS,
   createDefaultState,
@@ -125,7 +125,52 @@ const els = {
   sbSaveBtn: document.getElementById('sb-save-btn'),
 
   toast: document.getElementById('toast'),
+  confettiCanvas: document.getElementById('confetti-canvas'),
+  iosHapticSwitch: document.getElementById('ios-haptic-switch'),
+  victoryModal: document.getElementById('victory-modal'),
+  victoryExplorer: document.getElementById('victory-explorer'),
+  victoryArtBadge: document.getElementById('victory-art-badge'),
+  victoryTitle: document.getElementById('victory-title'),
+  victoryPraise: document.getElementById('victory-praise'),
+  victoryCount: document.getElementById('victory-count'),
+  victoryContinueBtn: document.getElementById('victory-continue-btn'),
 };
+
+const PRAISE_LINES = [
+  '又解锁了一个新鲜的自己，小星星为你起立鼓掌！',
+  '生活就是由这些闪闪发光的小第一次拼起来的 ✨',
+  '太酷啦！这一关从此正式染上你的专属颜色。',
+  '干得漂亮！今天完全值得给自己加个小奖励。',
+  '你真的去做了，而不是只想想而已——这超了不起！',
+  '叮！日常探索经验值 +100，快乐值拉满！',
+  '世界又对你温柔地打开了一扇小窗户。',
+  '小星星在地图上欢呼着向前迈了一大步！',
+  '把平凡的一天过成一场小冒险，你太会生活了。',
+  '这一刻已经被妥帖收藏进你的百件人生图鉴里。',
+  '微小的行动，正在悄悄把你的日子变得发光。',
+  '解锁成功！顺便夸夸今天勇敢迈出一步的你。',
+  '又收集到一枚独一无二的日常记忆碎片！',
+  '生活不一定要宏大，这样一件小事就足够让人开心。',
+  '恭喜通关！你离 100 关全制霸又近了一步。',
+  '真棒！以后回看这一天，一定会忍不住笑出来。',
+];
+
+// 跨端触感反馈：Android 原生震动 + iOS 17.4+ Switch 触感兼容尝试
+function triggerHaptic(kind = 'light') {
+  try {
+    if (navigator.vibrate) {
+      if (kind === 'victory') navigator.vibrate([22, 45, 36, 48, 70]);
+      else if (kind === 'medium') navigator.vibrate(18);
+      else navigator.vibrate(10);
+      return;
+    }
+    if (els.iosHapticSwitch) {
+      els.iosHapticSwitch.click();
+    }
+  } catch {
+    // ignore
+  }
+}
 
 function padId(id) { return String(id).padStart(3, '0'); }
 function formatDotDate(iso) { return iso ? iso.replace(/-/g, '.') : ''; }
@@ -649,7 +694,8 @@ function hasOpenModal() {
   return (
     !els.drawModal.classList.contains('hidden') ||
     !els.ticketModal.classList.contains('hidden') ||
-    !els.settingsModal.classList.contains('hidden')
+    !els.settingsModal.classList.contains('hidden') ||
+    !els.victoryModal.classList.contains('hidden')
   );
 }
 
@@ -702,6 +748,7 @@ function fillDrawCard(item) {
 }
 
 function openDrawModal() {
+  triggerHaptic('medium');
   const { pool, note } = getDrawPool();
   if (pool.length === 0) {
     showToast('太厉害了！全部 100 关已通关！');
@@ -803,6 +850,7 @@ function showTicketMode(mode) {
 }
 
 function openTicketModal(itemId, forceMode = null) {
+  triggerHaptic('light');
   const item = state.items.find((i) => i.id === itemId);
   if (!item) return;
 
@@ -843,48 +891,114 @@ function openTicketModal(itemId, forceMode = null) {
   updateBodyModalState();
 }
 
-const CONFETTI_COLORS = ['#3D99B0', '#E66E33', '#DE649C', '#F2D14B', '#C5D647', '#7B6ED6'];
-const CONFETTI_SHAPES = ['is-rect', 'is-circle', 'is-pill'];
+const CONFETTI_COLORS = ['#3D99B0', '#E66E33', '#DE649C', '#F2D14B', '#C5D647', '#7B6ED6', '#2B8A63'];
 
-function launchCutPaperConfetti(itemId) {
+// 全屏 60fps 物理重力大彩带礼炮（手机全屏震撼可见！）
+function launchVictoryConfetti() {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const container = viewMode === 'map' ? els.mapWorld : els.gridWall;
-  const elTarget = container.querySelector(`[data-id="${itemId}"]`);
-  const rect = elTarget ? elTarget.getBoundingClientRect() : null;
-  const cx = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
-  const cy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+  const canvas = els.confettiCanvas;
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const count = 24;
-  const frag = document.createDocumentFragment();
-  const nodes = [];
-
-  for (let i = 0; i < count; i++) {
-    const el = document.createElement('span');
-    const shape = CONFETTI_SHAPES[i % CONFETTI_SHAPES.length];
-    el.className = `confetti-piece ${shape}`;
-    const size = 6 + Math.random() * 6;
-    el.style.width = `${shape === 'is-pill' ? size * 1.65 : size}px`;
-    el.style.height = `${shape === 'is-pill' ? size * 0.65 : size}px`;
-    el.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
-
-    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-    const dist = 46 + Math.random() * 70;
-    const dx = Math.cos(angle) * dist;
-    const dy = Math.sin(angle) * dist - 22 + Math.random() * 34;
-
-    el.style.setProperty('--x0', `${cx}px`);
-    el.style.setProperty('--y0', `${cy}px`);
-    el.style.setProperty('--x1', `${cx + dx}px`);
-    el.style.setProperty('--y1', `${cy + dy}px`);
-    el.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 420)}deg`);
-    el.style.setProperty('--dur', `${Math.round(620 + Math.random() * 320)}ms`);
-
-    frag.appendChild(el);
-    nodes.push(el);
+  const particles = [];
+  const total = 88;
+  for (let i = 0; i < total; i++) {
+    const fromLeft = i % 2 === 0;
+    const startX = fromLeft ? w * 0.14 : w * 0.86;
+    const startY = h * 0.72;
+    const spread = (fromLeft ? -Math.PI * 0.34 : -Math.PI * 0.66) + (Math.random() - 0.5) * 0.7;
+    const speed = 11 + Math.random() * 13;
+    particles.push({
+      x: startX,
+      y: startY,
+      vx: Math.cos(spread) * speed,
+      vy: Math.sin(spread) * speed - 3,
+      w: 8 + Math.random() * 9,
+      h: 6 + Math.random() * 7,
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      shape: i % 4 === 0 ? 'circle' : i % 3 === 0 ? 'star' : 'ribbon',
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.24,
+      tilt: Math.random() * Math.PI,
+      vTilt: 0.1 + Math.random() * 0.14,
+      alpha: 1,
+    });
   }
 
-  document.body.appendChild(frag);
-  setTimeout(() => nodes.forEach((n) => n.remove()), 1050);
+  let frame = 0;
+  function tick() {
+    frame++;
+    ctx.clearRect(0, 0, w, h);
+    let alive = 0;
+
+    for (const p of particles) {
+      p.vx *= 0.985;
+      p.vy += 0.36; // 重力
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vRot;
+      p.tilt += p.vTilt;
+      if (frame > 78) p.alpha = Math.max(0, p.alpha - 0.028);
+
+      if (p.alpha <= 0 || p.y > h + 40) continue;
+      alive++;
+
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(1, Math.cos(p.tilt));
+      ctx.fillStyle = p.color;
+
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'star') {
+        const r = p.w * 0.55;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const rad = k % 2 === 0 ? r : r * 0.42;
+          const a = (k * Math.PI) / 4;
+          if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    }
+
+    if (alive > 0 && frame < 150) {
+      requestAnimationFrame(tick);
+    } else {
+      ctx.clearRect(0, 0, w, h);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+function showVictoryCelebration(item) {
+  const doneCount = state.items.filter((i) => i.completed).length;
+  els.victoryExplorer.innerHTML = STAR_EXPLORER_SVG;
+  els.victoryArtBadge.innerHTML = getIllustrationSvg(item.art);
+  els.victoryArtBadge.dataset.cat = item.category;
+  els.victoryTitle.textContent = item.title;
+  els.victoryPraise.textContent = PRAISE_LINES[Math.floor(Math.random() * PRAISE_LINES.length)];
+  els.victoryCount.textContent = `${String(doneCount).padStart(2, '0')} / 100`;
+
+  els.victoryModal.classList.remove('hidden');
+  updateBodyModalState();
+  triggerHaptic('victory');
+  launchVictoryConfetti();
 }
 
 function handleCheckinSubmit(e) {
@@ -905,9 +1019,11 @@ function handleCheckinSubmit(e) {
   closeModal(els.ticketModal);
   renderAll();
   if (!wasCompleted) {
-    requestAnimationFrame(() => launchCutPaperConfetti(item.id));
+    showVictoryCelebration(item);
+  } else {
+    triggerHaptic('light');
+    showToast(`已更新第 ${padId(item.id)} 关记录`);
   }
-  showToast(wasCompleted ? `已更新第 ${padId(item.id)} 关记录` : `已点亮第 ${padId(item.id)} 关！`);
 }
 
 function handleUncheckItem() {
@@ -1146,15 +1262,21 @@ function bindEvents() {
     });
   });
 
-  [els.drawModal, els.ticketModal, els.settingsModal].forEach((modal) => {
+  [els.drawModal, els.ticketModal, els.settingsModal, els.victoryModal].forEach((modal) => {
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal(modal);
     });
   });
 
+  els.victoryContinueBtn.addEventListener('click', () => {
+    triggerHaptic('light');
+    closeModal(els.victoryModal);
+  });
+
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!els.drawModal.classList.contains('hidden')) closeModal(els.drawModal);
+    if (!els.victoryModal.classList.contains('hidden')) closeModal(els.victoryModal);
+    else if (!els.drawModal.classList.contains('hidden')) closeModal(els.drawModal);
     else if (!els.ticketModal.classList.contains('hidden')) closeModal(els.ticketModal);
     else if (!els.settingsModal.classList.contains('hidden')) closeModal(els.settingsModal);
   });
@@ -1165,10 +1287,22 @@ function bindEvents() {
     }
   });
 
-  // 窗口跨端尺寸切换时重新计算蜿蜒坐标
+  // 手机端：仅当滑离顶部抽签按钮后再浮现底部胶囊，避免在页面顶部遮挡第 001 关
+  const updateFabScrollVisibility = () => {
+    const showFab = window.scrollY > 360;
+    els.mobileFabWrap.classList.toggle('is-scrolled-out', !showFab);
+    els.mobileFabRestore.classList.toggle('is-scrolled-out', !showFab);
+  };
+  updateFabScrollVisibility();
+  window.addEventListener('scroll', updateFabScrollVisibility, { passive: true });
+
+  // 窗口跨端尺寸切换时重新计算蜿蜒坐标（仅在宽度变化时重绘，避免手机地址栏收起触发重绘卡顿！）
+  let lastWidth = window.innerWidth;
   let resizeTimer = null;
   window.addEventListener('resize', () => {
     if (viewMode !== 'map') return;
+    if (Math.abs(window.innerWidth - lastWidth) < 8) return;
+    lastWidth = window.innerWidth;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => renderStage(), 180);
   });
