@@ -65,7 +65,6 @@ const els = {
   navTabExplore: document.getElementById('nav-tab-explore'),
   navCenterDraw: document.getElementById('nav-center-draw'),
   navTabMemories: document.getElementById('nav-tab-memories'),
-  navMemoriesBadge: document.getElementById('nav-memories-badge'),
   passportAvatar: document.getElementById('passport-avatar'),
   passportRankBadge: document.getElementById('passport-rank-badge'),
   passportDoneNum: document.getElementById('passport-done-num'),
@@ -727,8 +726,6 @@ function renderMemories() {
   els.passportDoneNum.textContent = String(doneCount);
   els.passportRankBadge.textContent = getExplorerRank(doneCount);
   els.memoriesCountHint.textContent = `${doneCount} 条记录`;
-  els.navMemoriesBadge.textContent = String(doneCount);
-  els.navMemoriesBadge.classList.toggle('hidden', doneCount === 0);
 
   // 5 大秘境进度条
   const regFrag = document.createDocumentFragment();
