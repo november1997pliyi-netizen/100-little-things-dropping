@@ -31,6 +31,7 @@ const FILTER_DEFS = [
 ];
 
 let state = loadLocalState();
+let activeTab = 'explore'; // 'explore' | 'memories'
 let viewMode = 'map'; // 'map' | 'grid'
 let activeFilter = 'all';
 let activeTicketId = null;
@@ -59,10 +60,22 @@ const els = {
   milestoneText: document.getElementById('milestone-text'),
 
   heroDrawBtn: document.getElementById('hero-draw-btn'),
-  mobileFabWrap: document.getElementById('mobile-fab-wrap'),
-  mobileDrawFab: document.getElementById('mobile-draw-fab'),
-  mobileFabCollapse: document.getElementById('mobile-fab-collapse'),
-  mobileFabRestore: document.getElementById('mobile-fab-restore'),
+  tabExplore: document.getElementById('tab-explore'),
+  tabMemories: document.getElementById('tab-memories'),
+  navTabExplore: document.getElementById('nav-tab-explore'),
+  navCenterDraw: document.getElementById('nav-center-draw'),
+  navTabMemories: document.getElementById('nav-tab-memories'),
+  navMemoriesBadge: document.getElementById('nav-memories-badge'),
+  passportAvatar: document.getElementById('passport-avatar'),
+  passportRankBadge: document.getElementById('passport-rank-badge'),
+  passportDoneNum: document.getElementById('passport-done-num'),
+  passportRegionBars: document.getElementById('passport-region-bars'),
+  memoriesCountHint: document.getElementById('memories-count-hint'),
+  memoriesList: document.getElementById('memories-list'),
+  memoriesEmpty: document.getElementById('memories-empty'),
+  memoriesGoDrawBtn: document.getElementById('memories-go-draw-btn'),
+  ticketCard: document.getElementById('ticket-card'),
+  settingsCard: document.getElementById('settings-card'),
 
   drawModal: document.getElementById('draw-modal'),
   drawPoolNote: document.getElementById('draw-pool-note'),
@@ -683,10 +696,118 @@ function setViewMode(nextMode) {
   renderStage();
 }
 
+function getExplorerRank(done) {
+  if (done === 0) return 'Lv.1 初来乍到';
+  if (done < 10) return 'Lv.2 好奇漫游者';
+  if (done < 30) return 'Lv.3 日常收藏家';
+  if (done < 60) return 'Lv.4 秘境大探险家';
+  if (done < 100) return 'Lv.5 闪光生活家';
+  return 'MAX 百事全能王';
+}
+
+const REGION_BAR_COLORS = {
+  '独处': '#3D99B0',
+  '出门探索': '#E66E33',
+  '美食饮品': '#DE649C',
+  '居家放松': '#7B6ED6',
+  '创意小事': '#2B8A63',
+};
+
+function renderMemories() {
+  const doneItems = state.items
+    .filter((i) => i.completed)
+    .sort((a, b) => {
+      const da = a.completedDate || '';
+      const db = b.completedDate || '';
+      if (db !== da) return db.localeCompare(da);
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+
+  const doneCount = doneItems.length;
+  els.passportDoneNum.textContent = String(doneCount);
+  els.passportRankBadge.textContent = getExplorerRank(doneCount);
+  els.memoriesCountHint.textContent = `${doneCount} 条记录`;
+  els.navMemoriesBadge.textContent = String(doneCount);
+  els.navMemoriesBadge.classList.toggle('hidden', doneCount === 0);
+
+  // 5 大秘境进度条
+  const regFrag = document.createDocumentFragment();
+  for (const reg of REGIONS) {
+    const allInReg = state.items.filter((i) => i.category === reg.id);
+    const doneInReg = allInReg.filter((i) => i.completed).length;
+    const pct = allInReg.length ? Math.round((doneInReg / allInReg.length) * 100) : 0;
+    const div = document.createElement('div');
+    div.className = 'passport-reg-item';
+    div.innerHTML = `
+      <div class="passport-reg-top">
+        <span>${reg.name}</span>
+        <span class="mono">${doneInReg}/${allInReg.length}</span>
+      </div>
+      <div class="passport-reg-track">
+        <div class="passport-reg-fill" style="width:${pct}%;background:${REGION_BAR_COLORS[reg.id] || '#3D99B0'}"></div>
+      </div>
+    `;
+    regFrag.appendChild(div);
+  }
+  els.passportRegionBars.replaceChildren(regFrag);
+
+  if (doneCount === 0) {
+    els.memoriesList.replaceChildren();
+    els.memoriesEmpty.classList.remove('hidden');
+    return;
+  }
+
+  els.memoriesEmpty.classList.add('hidden');
+  const listFrag = document.createDocumentFragment();
+  for (const item of doneItems) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'memory-card';
+    card.innerHTML = `
+      <div class="memory-card-art is-colored" data-cat="${item.category}">
+        ${getIllustrationSvg(item.art)}
+      </div>
+      <div class="memory-card-body">
+        <div class="memory-card-meta">
+          <span class="mono">${formatDotDate(item.completedDate)}</span>
+          <span>·</span>
+          <span>${getRegionName(item.category)}</span>
+          ${item.stamp ? `<span class="memory-mood-chip">${item.stamp}</span>` : ''}
+        </div>
+        <h4 class="memory-card-title"></h4>
+        ${item.note.trim() ? `<p class="memory-card-note"></p>` : ''}
+      </div>
+    `;
+    card.querySelector('.memory-card-title').textContent = item.title;
+    const noteEl = card.querySelector('.memory-card-note');
+    if (noteEl) noteEl.textContent = item.note.trim();
+    card.addEventListener('click', () => openTicketModal(item.id, 'view'));
+    listFrag.appendChild(card);
+  }
+  els.memoriesList.replaceChildren(listFrag);
+}
+
+function setActiveTab(nextTab) {
+  activeTab = nextTab;
+  const isExplore = activeTab === 'explore';
+  els.tabExplore.classList.toggle('hidden', !isExplore);
+  els.tabMemories.classList.toggle('hidden', isExplore);
+
+  els.navTabExplore.classList.toggle('is-active', isExplore);
+  els.navTabExplore.setAttribute('aria-current', isExplore ? 'page' : 'false');
+  els.navTabMemories.classList.toggle('is-active', !isExplore);
+  els.navTabMemories.setAttribute('aria-current', !isExplore ? 'page' : 'false');
+
+  if (!isExplore) renderMemories();
+  else renderStage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function renderAll() {
   renderProgress();
   renderFilters();
   renderStage();
+  renderMemories();
 }
 
 // 弹窗管理
@@ -702,10 +823,6 @@ function hasOpenModal() {
 function updateBodyModalState() {
   const open = hasOpenModal();
   document.body.style.overflow = open ? 'hidden' : '';
-  els.mobileFabWrap.style.opacity = open ? '0' : '';
-  els.mobileFabWrap.style.pointerEvents = open ? 'none' : '';
-  els.mobileFabRestore.style.opacity = open ? '0' : '';
-  els.mobileFabRestore.style.pointerEvents = open ? 'none' : '';
 }
 
 function closeModal(modalEl) {
@@ -791,6 +908,7 @@ function redrawTicket() {
 
 function locateQuestOnMap(itemId) {
   closeModal(els.drawModal);
+  if (activeTab !== 'explore') setActiveTab('explore');
   if (viewMode !== 'map') setViewMode('map');
   if (activeFilter !== 'all') {
     activeFilter = 'all';
@@ -1136,8 +1254,18 @@ function bindEvents() {
   els.viewMapBtn.addEventListener('click', () => setViewMode('map'));
   els.viewGridBtn.addEventListener('click', () => setViewMode('grid'));
 
+  els.navTabExplore.addEventListener('click', () => {
+    triggerHaptic('light');
+    setActiveTab('explore');
+  });
+  els.navTabMemories.addEventListener('click', () => {
+    triggerHaptic('light');
+    setActiveTab('memories');
+  });
+  els.navCenterDraw.addEventListener('click', openDrawModal);
+  els.memoriesGoDrawBtn.addEventListener('click', openDrawModal);
+
   els.heroDrawBtn.addEventListener('click', openDrawModal);
-  els.mobileDrawFab.addEventListener('click', openDrawModal);
   els.drawAgainBtn.addEventListener('click', redrawTicket);
   els.drawLocateBtn.addEventListener('click', () => {
     if (drawnItemId) locateQuestOnMap(drawnItemId);
@@ -1148,14 +1276,46 @@ function bindEvents() {
     if (id) openTicketModal(id, 'checkin');
   });
 
-  els.mobileFabCollapse.addEventListener('click', () => {
-    els.mobileFabWrap.classList.add('hidden');
-    els.mobileFabRestore.classList.remove('hidden');
-  });
-  els.mobileFabRestore.addEventListener('click', () => {
-    els.mobileFabRestore.classList.add('hidden');
-    els.mobileFabWrap.classList.remove('hidden');
-  });
+  // 底部抽屉手势：在手机端顶部下拉即可顺滑关闭
+  function attachSwipeDownToClose(sheetEl, modalEl) {
+    let startY = 0;
+    let deltaY = 0;
+    let dragging = false;
+
+    sheetEl.addEventListener('touchstart', (e) => {
+      if (window.innerWidth >= 640 || sheetEl.scrollTop > 4) return;
+      startY = e.touches[0].clientY;
+      deltaY = 0;
+      dragging = true;
+      sheetEl.style.transition = 'none';
+    }, { passive: true });
+
+    sheetEl.addEventListener('touchmove', (e) => {
+      if (!dragging) return;
+      deltaY = e.touches[0].clientY - startY;
+      if (deltaY > 0) {
+        sheetEl.style.transform = `translateY(${Math.min(deltaY, 260)}px)`;
+      }
+    }, { passive: true });
+
+    sheetEl.addEventListener('touchend', () => {
+      if (!dragging) return;
+      dragging = false;
+      sheetEl.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+      if (deltaY > 85) {
+        sheetEl.style.transform = 'translateY(100%)';
+        setTimeout(() => {
+          closeModal(modalEl);
+          sheetEl.style.transform = '';
+          sheetEl.style.transition = '';
+        }, 180);
+      } else {
+        sheetEl.style.transform = '';
+      }
+    });
+  }
+  attachSwipeDownToClose(els.ticketCard, els.ticketModal);
+  attachSwipeDownToClose(els.settingsCard, els.settingsModal);
 
   els.emptyResetBtn.addEventListener('click', () => {
     activeFilter = 'all';
@@ -1287,20 +1447,11 @@ function bindEvents() {
     }
   });
 
-  // 手机端：仅当滑离顶部抽签按钮后再浮现底部胶囊，避免在页面顶部遮挡第 001 关
-  const updateFabScrollVisibility = () => {
-    const showFab = window.scrollY > 360;
-    els.mobileFabWrap.classList.toggle('is-scrolled-out', !showFab);
-    els.mobileFabRestore.classList.toggle('is-scrolled-out', !showFab);
-  };
-  updateFabScrollVisibility();
-  window.addEventListener('scroll', updateFabScrollVisibility, { passive: true });
-
   // 窗口跨端尺寸切换时重新计算蜿蜒坐标（仅在宽度变化时重绘，避免手机地址栏收起触发重绘卡顿！）
   let lastWidth = window.innerWidth;
   let resizeTimer = null;
   window.addEventListener('resize', () => {
-    if (viewMode !== 'map') return;
+    if (activeTab !== 'explore' || viewMode !== 'map') return;
     if (Math.abs(window.innerWidth - lastWidth) < 8) return;
     lastWidth = window.innerWidth;
     clearTimeout(resizeTimer);
@@ -1319,6 +1470,7 @@ function init() {
   if (heroArt) heroArt.innerHTML = HERO_SCENE_SVG;
   const drawBack = document.getElementById('draw-card-back');
   if (drawBack) drawBack.innerHTML = DRAW_CARD_BACK_SVG;
+  if (els.passportAvatar) els.passportAvatar.innerHTML = STAR_EXPLORER_SVG;
 
   populateCategorySelect();
   bindEvents();

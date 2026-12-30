@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F4DFC8" />
+  <meta name="theme-color" content="#F8EFE4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="100件小事" />
@@ -18,7 +18,7 @@
     rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Noto+Sans+SC:wght@500;700;900&family=Space+Mono:wght@700&display=swap"
   />
-  <link rel="stylesheet" href="./src/styles.css?v=16" />
+  <link rel="stylesheet" href="./src/styles.css?v=17" />
   <script src="./config.js"></script>
 </head>
 <body>
@@ -32,81 +32,128 @@
       </button>
     </div>
 
-    <!-- 紧扣「100件小事」的零裁切手绘封面 -->
-    <header class="world-hero-card">
-      <div class="world-hero-overlay">
-        <h1 class="world-title">100 件没做过的小事</h1>
-        <p class="world-subtitle">跟随小星星探险家，在 5 大奇幻秘境点亮日常小任务</p>
-      </div>
-      <div id="world-hero-art" class="world-hero-vector"></div>
-    </header>
-
-    <!-- 轻盈游戏 HUD 控制条 -->
-    <section class="hud-bar" aria-label="探险进度与操作">
-      <div class="hud-progress-col">
-        <div class="hud-count-row">
-          <span class="hud-label">已探索</span>
-          <strong class="hud-fraction">
-            <span id="completed-count">00</span><span class="hud-slash"> / 100</span>
-          </strong>
-          <span id="progress-percent" class="hud-percent mono">0%</span>
+    <!-- ==================== TAB 1：探险地图页 ==================== -->
+    <div id="tab-explore" class="tab-page">
+      <!-- 零裁切主题手绘封面 -->
+      <header class="world-hero-card">
+        <div class="world-hero-overlay">
+          <h1 class="world-title">100 件没做过的小事</h1>
+          <p class="world-subtitle">跟随小星星探险家，在 5 大奇幻秘境点亮日常小任务</p>
         </div>
-        <div id="stamp-meter" class="stamp-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="已完成进度"></div>
-        <p id="milestone-text" class="hud-whisper">小星星已背好行囊，点亮第一关开启探险吧</p>
+        <div id="world-hero-art" class="world-hero-vector"></div>
+      </header>
+
+      <!-- 轻盈游戏 HUD 进度条 -->
+      <section class="hud-bar" aria-label="探险进度与视图切换">
+        <div class="hud-progress-col">
+          <div class="hud-count-row">
+            <span class="hud-label">已探索</span>
+            <strong class="hud-fraction">
+              <span id="completed-count">00</span><span class="hud-slash"> / 100</span>
+            </strong>
+            <span id="progress-percent" class="hud-percent mono">0%</span>
+          </div>
+          <div id="stamp-meter" class="stamp-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="已完成进度"></div>
+          <p id="milestone-text" class="hud-whisper">小星星已背好行囊，点亮第一关开启探险吧</p>
+        </div>
+
+        <div class="hud-actions-col">
+          <div class="view-switcher" role="group" aria-label="切换视图模式">
+            <button id="view-map-btn" class="view-btn is-active" type="button" aria-pressed="true">探险地图</button>
+            <button id="view-grid-btn" class="view-btn" type="button" aria-pressed="false">清单墙</button>
+          </div>
+          <button id="hero-draw-btn" class="quest-draw-btn desktop-only-draw" type="button">
+            <span class="draw-star" aria-hidden="true">✦</span>
+            <span>随机触发任务</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 秘境传送 / 状态筛选条 -->
+      <nav class="warp-bar-wrap" aria-label="秘境传送与任务筛选">
+        <div id="filter-bar" class="warp-bar" role="tablist"></div>
+      </nav>
+
+      <div id="filter-summary" class="filter-summary hidden" aria-live="polite"></div>
+
+      <!-- 主舞台：探险地图 / 清单网格 -->
+      <main class="world-stage">
+        <div id="map-world" class="map-world" aria-label="5大奇幻秘境探险地图"></div>
+        <div id="grid-wall" class="stamp-grid hidden" role="list" aria-label="100件小事清单墙"></div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <p id="empty-state-text" class="empty-state-text">这片秘境下暂时没有符合条件的任务</p>
+          <button id="empty-reset-btn" class="sheet-soft-btn" type="button">回到全部秘境</button>
+        </div>
+      </main>
+    </div>
+
+    <!-- ==================== TAB 2：回忆护照页 ==================== -->
+    <section id="tab-memories" class="tab-page hidden" aria-label="探险回忆护照">
+      <div class="passport-card">
+        <div class="passport-head">
+          <div id="passport-avatar" class="passport-avatar" aria-hidden="true"></div>
+          <div class="passport-info">
+            <span id="passport-rank-badge" class="passport-rank-badge">Lv.1 初来乍到</span>
+            <h2 class="passport-title">我的生活探险护照</h2>
+            <p class="passport-sub">已点亮 <strong id="passport-done-num" class="mono">0</strong> / 100 件新鲜小事</p>
+          </div>
+        </div>
+        <div id="passport-region-bars" class="passport-region-bars"></div>
       </div>
 
-      <div class="hud-actions-col">
-        <div class="view-switcher" role="group" aria-label="切换视图模式">
-          <button id="view-map-btn" class="view-btn is-active" type="button" aria-pressed="true">探险地图</button>
-          <button id="view-grid-btn" class="view-btn" type="button" aria-pressed="false">清单墙</button>
-        </div>
-        <button id="hero-draw-btn" class="quest-draw-btn" type="button">
+      <div class="memories-section-head">
+        <h3 class="memories-heading">点亮回忆录</h3>
+        <span id="memories-count-hint" class="memories-count-hint mono">0 条记录</span>
+      </div>
+
+      <div id="memories-list" class="memories-list"></div>
+
+      <div id="memories-empty" class="empty-state hidden">
+        <p class="empty-state-text">回忆护照还是空白的，去点亮你的第一件小事吧</p>
+        <button id="memories-go-draw-btn" class="quest-draw-btn" type="button">
           <span class="draw-star" aria-hidden="true">✦</span>
-          <span>随机触发任务</span>
+          <span>抽第一关试试</span>
         </button>
       </div>
     </section>
 
-    <!-- 秘境传送 / 状态筛选条 -->
-    <nav class="warp-bar-wrap" aria-label="秘境传送与任务筛选">
-      <div id="filter-bar" class="warp-bar" role="tablist"></div>
-    </nav>
-
-    <div id="filter-summary" class="filter-summary hidden" aria-live="polite"></div>
-
-    <!-- 主舞台：探险地图模式 / 清单网格模式 -->
-    <main class="world-stage">
-      <!-- 模式 1：5 大奇幻秘境蜿蜒探险地图 -->
-      <div id="map-world" class="map-world" aria-label="5大奇幻秘境探险地图"></div>
-
-      <!-- 模式 2：快速浏览清单墙 -->
-      <div id="grid-wall" class="stamp-grid hidden" role="list" aria-label="100件小事清单墙"></div>
-
-      <div id="empty-state" class="empty-state hidden">
-        <p id="empty-state-text" class="empty-state-text">这片秘境下暂时没有符合条件的任务</p>
-        <button id="empty-reset-btn" class="sheet-soft-btn" type="button">回到全部秘境</button>
-      </div>
-    </main>
-
     <footer class="world-footer">
-      <span>100 件没做过的小事 · 奇幻探险地图</span>
+      <span>100 件没做过的小事</span>
       <span>·</span>
       <button id="footer-backup-btn" class="text-link-btn" type="button">备份与同步</button>
     </footer>
   </div>
 
-  <!-- 手机端底部轻盈悬浮随机任务胶囊 -->
-  <div id="mobile-fab-wrap" class="mobile-fab-wrap" aria-label="快捷触发随机任务">
-    <button id="mobile-draw-fab" class="mobile-draw-fab" type="button">
-      <span class="draw-star" aria-hidden="true">✦</span>
-      <span>随机抽一关</span>
+  <!-- 原生底部 3-Tab 导航栏（彻底消除网页感，不遮挡地图） -->
+  <nav id="app-tabbar" class="app-tabbar" aria-label="主导航">
+    <button id="nav-tab-explore" class="tabbar-item is-active" type="button" aria-current="page">
+      <svg class="tabbar-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M9 5.5L3.5 7.8v11.5L9 17l6 2.3 5.5-2.3V5.5L15 7.8 9 5.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M9 5.5V17M15 7.8v11.5" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
+      <span>探险</span>
     </button>
-    <button id="mobile-fab-collapse" class="mobile-fab-collapse" type="button" aria-label="收起悬浮按钮" title="收起">×</button>
-  </div>
-  <button id="mobile-fab-restore" class="mobile-fab-restore hidden" type="button" aria-label="展开随机任务按钮" title="随机抽一关">✦</button>
+
+    <button id="nav-center-draw" class="tabbar-center-btn" type="button" aria-label="随机触发今日任务">
+      <span class="tabbar-center-circle">
+        <span class="draw-star" aria-hidden="true">✦</span>
+      </span>
+      <span class="tabbar-center-label">抽一关</span>
+    </button>
+
+    <button id="nav-tab-memories" class="tabbar-item" type="button">
+      <svg class="tabbar-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="5" y="3.5" width="14" height="17" rx="3" stroke="currentColor" stroke-width="2"/>
+        <path d="M9 8.5h6M9 12.5h6M9 16h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span>回忆</span>
+      <span id="nav-memories-badge" class="tabbar-badge hidden">0</span>
+    </button>
+  </nav>
 
   <!-- 弹窗 1：今日随机支线任务（3D 翻牌） -->
-  <div id="draw-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="draw-modal-title">
+  <div id="draw-modal" class="modal-backdrop is-centered-modal hidden" role="dialog" aria-modal="true" aria-labelledby="draw-modal-title">
     <div class="draw-stage">
       <div class="draw-stage-top">
         <span id="draw-pool-note" class="draw-pool-note">从全部未探索关卡中抽取</span>
@@ -140,22 +187,25 @@
 
       <div class="draw-actions">
         <button id="draw-again-btn" class="secondary-btn" type="button">换一关</button>
-        <button id="draw-locate-btn" class="secondary-btn is-icon-only" type="button" title="定位到地图">定位</button>
+        <button id="draw-locate-btn" class="secondary-btn" type="button" title="定位到地图">定位</button>
         <button id="draw-accept-btn" class="primary-btn" type="button">立即点亮</button>
       </div>
     </div>
   </div>
 
-  <!-- 弹窗 2：极简沉浸式打卡 / 回看纪念卡 -->
-  <div id="ticket-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ticket-modal-title">
+  <!-- 弹窗 2：原生底部抽屉式打卡 / 回看卡片（左上编辑 · 中间抓手 · 右上关闭） -->
+  <div id="ticket-modal" class="modal-backdrop is-bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="ticket-modal-title">
     <div id="ticket-card" class="sheet-modal-card">
-      <div class="sheet-top-actions">
-        <button id="ticket-edit-item-btn" class="sheet-icon-btn" type="button" aria-label="编辑条目内容" title="编辑标题与分类">
-          <svg viewBox="0 0 20 20" fill="none" width="16" height="16" aria-hidden="true">
-            <path d="M13.8 3.6a2 2 0 0 1 2.8 2.8L7.2 15.8l-3.7.9.9-3.7 9.4-9.4Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+      <div class="sheet-grabber-bar" aria-hidden="true">
+        <span class="sheet-grabber-pill"></span>
+      </div>
+
+      <div class="sheet-header-split">
+        <button id="ticket-edit-item-btn" class="sheet-edit-pill" type="button" aria-label="编辑任务标题与秘境">
+          编辑
         </button>
-        <button class="sheet-icon-btn" data-close-modal="ticket-modal" type="button" aria-label="关闭">×</button>
+        <span class="sheet-header-spacer" aria-hidden="true"></span>
+        <button class="sheet-close-circle" data-close-modal="ticket-modal" type="button" aria-label="关闭">×</button>
       </div>
 
       <div class="sheet-hero">
@@ -229,15 +279,18 @@
     </div>
   </div>
 
-  <!-- 弹窗 3：数据备份与 Supabase 跨端同步 -->
-  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
-    <div class="settings-modal-card">
+  <!-- 弹窗 3：数据备份与 Supabase 跨端同步（同样支持手机端底部抽屉） -->
+  <div id="settings-modal" class="modal-backdrop is-bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div id="settings-card" class="settings-modal-card">
+      <div class="sheet-grabber-bar" aria-hidden="true">
+        <span class="sheet-grabber-pill"></span>
+      </div>
       <div class="settings-head">
         <div>
           <span class="world-edition">DATA &amp; CLOUD SYNC</span>
           <h2 id="settings-modal-title" class="settings-title">数据备份与跨端同步</h2>
         </div>
-        <button class="sheet-icon-btn" data-close-modal="settings-modal" type="button" aria-label="关闭设置">×</button>
+        <button class="sheet-close-circle" data-close-modal="settings-modal" type="button" aria-label="关闭设置">×</button>
       </div>
 
       <div class="settings-tabs" role="tablist">
@@ -324,7 +377,7 @@
     <input id="ios-haptic-switch" type="checkbox" switch />
   </label>
 
-  <!-- 弹窗 4：游戏通关庆典（情绪价值拉满！） -->
+  <!-- 弹窗 4：游戏通关庆典 -->
   <div id="victory-modal" class="victory-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
     <div class="victory-card">
       <div class="victory-rays" aria-hidden="true"></div>
@@ -344,6 +397,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./src/main.js?v=16"></script>
+  <script type="module" src="./src/main.js?v=17"></script>
 </body>
 </html>
